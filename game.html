@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>19 Heartbeats</title>
+    <style>
+        /* ========== GLOBAL STYLES ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #1a0b12;
+            color: #f0e6d3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* ========== GAME CONTAINER ========== */
+        #game-container {
+            width: 100%;
+            max-width: 800px;
+            background: linear-gradient(145deg, #2d1424, #1a0b12);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(180, 120, 80, 0.2);
+            position: relative;
+            min-height: 600px;
+        }
+
+        /* ========== HUD (TOP BAR) ========== */
+        #hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(180, 120, 80, 0.2);
+            margin-bottom: 20px;
+        }
+
+        #chapter-info {
+            font-size: 14px;
+            color: #b8927a;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        #chapter-info span {
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        #score-display {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .score-item .heart {
+            font-size: 16px;
+        }
+
+        .score-item .value {
+            font-weight: bold;
+            min-width: 20px;
+        }
+
+        .genuine-color {
+            color: #7ec8a0;
+        }
+        .control-color {
+            color: #c0392b;
+        }
+
+        /* ========== SCENE / STORY AREA ========== */
+        #scene-area {
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        /* ========== BACKGROUND (SCENE THEME) ========== */
+        #scene-bg {
+            position: relative;
+            background: linear-gradient(180deg, #1a0b12 0%, #2d1424 40%, #3d1f2e 70%, #1a0b12 100%);
+            border-radius: 16px;
+            padding: 30px;
+            min-height: 320px;
+            border: 1px solid rgba(180, 120, 80, 0.15);
+            transition: all 0.8s ease;
+        }
+
+        /* Scene-specific atmospheric overlays */
+        #scene-bg.scene-classroom {
+            background: linear-gradient(180deg, #2d1b2e, #4a2a3a, #2d1b2e);
+        }
+        #scene-bg.scene-schoolyard {
+            background: linear-gradient(180deg, #1a2d1b, #2a4a2a, #1a2d1b);
+        }
+        #scene-bg.scene-stage {
+            background: radial-gradient(ellipse at center, #4a2a3a, #1a0b12);
+        }
+        #scene-bg.scene-hallway {
+            background: linear-gradient(180deg, #2d1b2e, #5a3a4a, #2d1b2e);
+        }
+        #scene-bg.scene-gym {
+            background: linear-gradient(180deg, #1a2a3a, #2a4a5a, #1a2a3a);
+        }
+        #scene-bg.scene-newchool {
+            background: linear-gradient(180deg, #1a2d2a, #2a4a3a, #1a2d2a);
+        }
+        #scene-bg.scene-digital {
+            background: linear-gradient(180deg, #0a0a1a, #1a1a3a, #0a0a1a);
+        }
+        #scene-bg.scene-park {
+            background: linear-gradient(180deg, #2a1a2a, #4a2a4a, #2a1a2a);
+        }
+        #scene-bg.scene-birthday {
+            background: linear-gradient(180deg, #2a1a1a, #4a2a2a, #2a1a1a);
+        }
+        #scene-bg.scene-darkroom {
+            background: linear-gradient(180deg, #0a0a0a, #1a0a0a, #0a0a0a);
+        }
+        #scene-bg.scene-itclass {
+            background: linear-gradient(180deg, #0a1a2a, #1a2a4a, #0a1a2a);
+        }
+        #scene-bg.scene-college {
+            background: linear-gradient(180deg, #1a0a1a, #2a1a3a, #1a0a1a);
+        }
+        #scene-bg.scene-mirror {
+            background: linear-gradient(180deg, #1a1a2a, #2a2a4a, #1a1a2a);
+        }
+
+        /* ========== NARRATIVE TEXT ========== */
+        #narrative {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #f0e6d3;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+            margin-bottom: 25px;
+            padding: 5px;
+            min-height: 150px;
+            font-style: italic;
+            letter-spacing: 0.3px;
+        }
+
+        #narrative .highlight {
+            color: #d4af37;
+            font-style: normal;
+        }
+
+        /* ========== CHOICE BUTTONS ========== */
+        #choices {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .choice-btn {
+            background: rgba(45, 20, 36, 0.8);
+            border: 1px solid rgba(180, 120, 80, 0.25);
+            border-radius: 12px;
+            padding: 16px 24px;
+            color: #f0e6d3;
+            font-family: 'Georgia', serif;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .choice-btn:hover {
+            transform: translateX(8px);
+            border-color: rgba(180, 120, 80, 0.6);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .choice-btn .icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .choice-btn .label {
+            font-weight: bold;
+            color: #b8927a;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-right: 8px;
+        }
+
+        .choice-btn .text {
+            flex: 1;
+        }
+
+        .choice-btn.genuine:hover {
+            border-color: #7ec8a0;
+            background: rgba(126, 200, 160, 0.1);
+        }
+
+        .choice-btn.control:hover {
+            border-color: #c0392b;
+            background: rgba(192, 57, 43, 0.1);
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ========== ENDING SCREEN ========== */
+        #ending-screen {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        #ending-screen .ending-title {
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        #ending-screen .ending-subtitle {
+            font-size: 20px;
+            color: #b8927a;
+            margin-bottom: 20px;
+        }
+
+        #ending-screen .ending-desc {
+            font-size: 18px;
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto 25px;
+            color: #d4c5b5;
+        }
+
+        .ending-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        #restart-btn {
+            background: rgba(180, 120, 80, 0.2);
+            border: 1px solid rgba(180, 120, 80, 0.4);
+            border-radius: 12px;
+            padding: 14px 40px;
+            color: #f0e6d3;
+            font-family: 'Georgia', serif;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        #restart-btn:hover {
+            background: rgba(180, 120, 80, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* ========== MEMORY JOURNAL ========== */
+        #journal-toggle {
+            background: none;
+            border: 1px solid rgba(180, 120, 80, 0.2);
+            color: #b8927a;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        #journal-toggle:hover {
+            border-color: rgba(180, 120, 80, 0.5);
+            color: #d4af37;
+        }
+
+        #journal-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 5, 8, 0.92);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        #journal-modal.active {
+            display: flex;
+        }
+
+        #journal-content {
+            background: linear-gradient(145deg, #2d1424, #1a0b12);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(180, 120, 80, 0.2);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9);
+        }
+
+        #journal-content h2 {
+            color: #d4af37;
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .journal-entry {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(180, 120, 80, 0.1);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .journal-entry .chapter-label {
+            color: #b8927a;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .journal-entry .choice-made {
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        #journal-close {
+            background: none;
+            border: 1px solid rgba(180, 120, 80, 0.2);
+            color: #b8927a;
+            padding: 8px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            font-size: 14px;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        #journal-close:hover {
+            border-color: rgba(180, 120, 80, 0.5);
+            color: #d4af37;
+        }
+
+        /* ========== SCROLLBAR ========== */
+        #journal-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        #journal-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #journal-content::-webkit-scrollbar-thumb {
+            background: rgba(180, 120, 80, 0.3);
+            border-radius: 10px;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 600px) {
+            #game-container {
+                padding: 16px;
+                border-radius: 16px;
+            }
+            #narrative {
+                font-size: 16px;
+                line-height: 1.6;
+                min-height: 120px;
+            }
+            .choice-btn {
+                font-size: 14px;
+                padding: 12px 16px;
+            }
+            #hud {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            #score-display {
+                justify-content: center;
+            }
+            #scene-bg {
+                padding: 18px;
+                min-height: 260px;
+            }
+            #ending-screen .ending-title {
+                font-size: 28px;
+            }
+            #journal-content {
+                padding: 24px;
+                margin: 10px;
+            }
+        }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes pulse-heart {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        .pulse-heart {
+            animation: pulse-heart 1.5s ease-in-out infinite;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Heartbeat border glow */
+        .heartbeat-glow {
+            animation: glow-pulse 2s ease-in-out infinite;
+        }
+        @keyframes glow-pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(180, 120, 80, 0.05);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(180, 120, 80, 0.15);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== JOURNAL MODAL ========== -->
+    <div id="journal-modal">
+        <div id="journal-content">
+            <h2>📖 Memory Journal</h2>
+            <div id="journal-entries"></div>
+            <button id="journal-close">Close Journal</button>
+        </div>
+    </div>
+
+    <!-- ========== GAME ========== -->
+    <div id="game-container">
+
+        <!-- HUD -->
+        <div id="hud">
+            <div id="chapter-info">Chapter <span id="chapter-num">1</span> · <span id="chapter-year">Grade 1</span></div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div id="score-display">
+                    <div class="score-item">
+                        <span class="heart genuine-color">💚</span>
+                        <span class="value genuine-color" id="genuine-score">0</span>
+                    </div>
+                    <div class="score-item">
+                        <span class="heart control-color">🖤</span>
+                        <span class="value control-color" id="control-score">0</span>
+                    </div>
+                </div>
+                <button id="journal-toggle">📖 Journal</button>
+            </div>
+        </div>
+
+        <!-- Scene -->
+        <div id="scene-area">
+            <div id="scene-bg" class="scene-classroom">
+                <div id="narrative" class="fade-in">
+                    Loading your story...
+                </div>
+                <div id="choices"></div>
+            </div>
+        </div>
+
+        <!-- Ending Screen (hidden by default) -->
+        <div id="ending-screen">
+            <span class="ending-icon" id="ending-icon">🕊️</span>
+            <div class="ending-title" id="ending-title">True Freedom</div>
+            <div class="ending-subtitle" id="ending-subtitle">You let go of the past.</div>
+            <div class="ending-desc" id="ending-desc">After everything—the love, the pain, the mistakes—you chose to grow. You chose to let go. You are free.</div>
+            <button id="restart-btn">🔄 Start Again</button>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================================
+        //  GAME DATA — All 14 Chapters
+        // ============================================================
+
+        const chapters = [{
+            id: 1,
+            year: "Grade 1",
+            title: "First Glance",
+            sceneClass: "scene-classroom",
+            narrative: `It was 2007. You were six years old. You walked into your first-grade classroom, clutching your backpack. And then you saw her. She was sitting by the window, drawing a rainbow. Her hair was in pigtails. She was laughing at something her friend said. You didn't know why, but your 6-year-old heart beat faster. <span class="highlight">This was the beginning of everything.</span>`,
+            choices: [{
+                id: 'g1',
+                label: 'Genuine',
+                icon: '💚',
+                text: 'Walk up to her. "That\'s a pretty drawing. Can I sit with you?"',
+                type: 'genuine',
+                outcome: 'She smiles. You become friends. Your heart soars.',
+                story: 'You walked up to her and said hello. She smiled. You were friends from that day on.'
+            }, {
+                id: 'c1',
+                label: 'Control',
+                icon: '🖤',
+                text: 'Stare at her from across the room. Never say a word. Watch her every day.',
+                type: 'control',
+                outcome: 'She notices you watching. She feels a little uncomfortable.',
+                story: 'You watched her from afar. You never said a word. You were a shadow.'
+            }]
+        }, {
+            id: 2,
+            year: "Grade 2",
+            title: "The Brotherhood",
+            sceneClass: "scene-schoolyard",
+            narrative: `2nd grade. You discovered the power of belonging. You and your friends created a brotherhood—a clan. You wore matching bracelets. You had secret handshakes. It was everything. But there was another clan: <span class="highlight">Robine</span>. They were your rivals. You hated them with all your 7-year-old might.`,
+            choices: [{
+                id: 'g2',
+                label: 'Genuine',
+                icon: '💚',
+                text: '"Let\'s just be friends. We don\'t have to fight."',
+                type: 'genuine',
+                outcome: 'The rivalry ends. You make new friends.',
+                story: 'You chose peace. The war ended. You made friends with your enemies.'
+            }, {
+                id: 'c2',
+                label: 'Control',
+                icon: '🖤',
+                text: '"Bring it on. We\'ll destroy you."',
+                type: 'control',
+                outcome: 'You win the fight. Your clan fears you. You feel powerful.',
+                story: 'You chose war. You won. Your clan feared you. You felt powerful.'
+            }]
+        }, {
+            id: 3,
+            year: "Grade 3",
+            title: "The Prodigy",
+            sceneClass: "scene-stage",
+            narrative: `3rd grade. You discovered you had a gift. You played piano for your teacher, and the whole school noticed. Your fingers danced across the keys, and people's eyes widened. Then you recited the multiples of 7—<span class="highlight">fast, flawless, perfect</span>. You became someone. People knew your name.`,
+            choices: [{
+                id: 'g3',
+                label: 'Genuine',
+                icon: '💚',
+                text: '"Practice. You can do it too if you try!"',
+                type: 'genuine',
+                outcome: 'You inspire him. He becomes your friend.',
+                story: 'You shared your secret. You inspired someone. You made a friend.'
+            }, {
+                id: 'c3',
+                label: 'Control',
+                icon: '🖤',
+                text: '"You couldn\'t do this. I\'m just better."',
+                type: 'control',
+                outcome: 'He walks away hurt. You feel proud of yourself.',
+                story: 'You put him down. You felt superior. You lost a potential friend.'
+            }]
+        }, {
+            id: 4,
+            year: "Grade 4",
+            title: "The Class Clown",
+            sceneClass: "scene-classroom",
+            narrative: `4th grade. You became a little brat. You were annoying, funny, always toeing the line. You made jokes at the worst times. You got calls home, but you never failed—you were too smart for that. You danced on the edge of trouble, <span class="highlight">always laughing</span>.`,
+            choices: [{
+                id: 'g4',
+                label: 'Genuine',
+                icon: '💚',
+                text: 'Calm down. Behave. Finish the year on good terms.',
+                type: 'genuine',
+                outcome: 'You make your teacher proud.',
+                story: 'You chose to behave. You made your teacher proud. You finished the year strong.'
+            }, {
+                id: 'c4',
+                label: 'Control',
+                icon: '🖤',
+                text: 'Make one more joke at the teacher\'s expense.',
+                type: 'control',
+                outcome: 'You get a detention. The class thinks you\'re a legend.',
+                story: 'You chose chaos. You got detention. The class thought you were a legend.'
+            }]
+        }, {
+            id: 5,
+            year: "Grade 5",
+            title: "The Connection",
+            sceneClass: "scene-hallway",
+            narrative: `5th grade. After four years of watching from afar, you finally got close to her. You talked every day. She laughed at your jokes. You felt like you were floating. <span class="highlight">This was it</span>—this was the beginning of something real.`,
+            choices: [{
+                id: 'g5',
+                label: 'Genuine',
+                icon: '💚',
+                text: '"Yes... you. I\'ve liked you since 1st grade."',
+                type: 'genuine',
+                outcome: 'Her eyes widen. She blushes. You\'re terrified but free.',
+                story: 'You confessed your feelings. She blushed. You were free.'
+            }, {
+                id: 'c5',
+                label: 'Control',
+                icon: '🖤',
+                text: '"I don\'t know. Do YOU like anyone?"',
+                type: 'control',
+                outcome: 'You deflect. You need to know her feelings first.',
+                story: 'You deflected. You needed to know her feelings before revealing yours.'
+            }]
+        }, {
+            id: 6,
+            year: "Grade 6",
+            title: "The Heartbreak",
+            sceneClass: "scene-gym",
+            narrative: `6th grade. Something changed. She became distant. You didn't know why. You tried to ask, but she always avoided the question. Then at the year-end party, you saw her—<span class="highlight">she was dancing with someone else</span>. Your heart shattered into a thousand pieces.`,
+            choices: [{
+                id: 'g6',
+                label: 'Genuine',
+                icon: '💚',
+                text: 'Walk away quietly. Cry in the bathroom alone.',
+                type: 'genuine',
+                outcome: 'You let her be happy. It hurts, but you survive.',
+                story: 'You walked away. You cried alone. You let her be happy.'
+            }, {
+                id: 'c6',
+                label: 'Control',
+                icon: '🖤',
+                text: 'Interrupt them. Make a scene. Accuse her.',
+                type: 'control',
+                outcome: 'You ruin her night. She looks at you with pity.',
+                story: 'You made a scene. You ruined her night. She looked at you with pity.'
+            }]
+        }, {
+            id: 7,
+            year: "Grade 7",
+            title: "The New Beginning",
+            sceneClass: "scene-newchool",
+            narrative: `You had to escape. You changed schools. New environment. New people. No memories of her. And it worked—you became a star. Academic achievements, honors, recognition. <span class="highlight">You were rebuilding yourself</span>. But deep down, you never really forgot.`,
+            choices: [{
+                id: 'g7',
+                label: 'Genuine',
+                icon: '💚',
+                text: '"I needed a fresh start. But I\'m happy here now."',
+                type: 'genuine',
+                outcome: 'You\'re honest. You make a real friend.',
+                story: 'You were honest about your past. You made a real friend.'
+            }, {
+                id: 'c7',
+                label: 'Control',
+                icon: '🖤',
+                text: '"I don\'t want to talk about it."',
+                type: 'control',
+                outcome: 'Your friend feels shut out. They stop asking.',
+                story: 'You shut them out. They stopped asking. You isolated yourself.'
+            }]
+        }, {
+            id: 8,
+            year: "Grade 8",
+            title: "The Pandemic",
+            sceneClass: "scene-digital",
+            narrative: `2020. The pandemic hit. Everything went online. And there she was—her face on your screen after two years. You tried to talk to her again. It didn't go as planned. Then Z called. Z was her ex-mutual from elementary. He said she'd be at his game. <span class="highlight">You went. You saw her. Time froze.</span>`,
+            choices: [{
+                id: 'g8',
+                label: 'Genuine',
+                icon: '💚',
+                text: 'Just watch her from afar. Let yourself feel the moment.',
+                type: 'genuine',
+                outcome: 'You feel the weight of two years. You smile sadly.',
+                story: 'You watched from afar. You felt the weight of two years. You smiled sadly.'
+            }, {
+                id: 'c8',
+                label: 'Control',
+                icon: '🖤',
+                text: 'Walk up to her immediately. Force the encounter.',
+                type: 'control',
+                outcome: 'She\'s startled. You look desperate.',
+                story: 'You forced the encounter. She was startled. You looked desperate.'
+            }]
+        }, {
+            id: 9,
+            year: "Age 14",
+            title: "Paradise",
+            sceneClass: "scene-park",
+            narrative: `Months passed. You talked more and more. She was opening up to you. After six years of chasing, you were finally there. <span class="highlight">It was paradise</span>. You thought: 'This is it. This is my happy ending.'`,
+            choices: [{
+                id: 'g9',
+                label: 'Genuine',
+                icon: '💚',
+                text: '"Me too. I\'ve waited a long time for this."',
+                type: 'genuine',
+                outcome: 'You\'re vulnerable. She opens up more.',
+                story: 'You were vulnerable. She opened up to you even more.'
+            }, {
+                id: 'c9',
+                label: 'Control',
+                icon: '🖤',
+                text: '"You have no idea what I\'ve sacrificed."',
+                type: 'control',
+                outcome: 'She feels guilty. You have power over her.',
+                story: 'You guilt-tripped her. She felt guilty. You had power over her.'
+            }]
+        }, {
+            id: 10,
+            year: "Age 15",
+            title: "The Toy",
+            sceneClass: "scene-birthday",
+            narrative: `Her birthday came. You bought her a toy. You teased her a little—just playful banter. But she didn't like it. She got cold. Distant. You didn't understand what you did wrong. <span class="highlight">So you begged. And begged. And begged.</span>`,
+            choices: [{
+                id: 'g10',
+                label: 'Genuine',
+                icon: '💚',
+                text: 'Apologize sincerely. "I\'m sorry. I was just playing."',
+                type: 'genuine',
+                outcome: 'She forgives you. Your friendship survives.',
+                story: 'You apologized sincerely. She forgave you. Your friendship survived.'
+            }, {
+                id: 'c10',
+                label: 'Control',
+                icon: '🖤',
+                text: 'Gaslight her. "You\'re overreacting. It was just a joke."',
+                type: 'control',
+                outcome: 'She feels crazy. You feel in control.',
+                story: 'You gaslit her. She felt crazy. You felt in control.'
+            }]
+        }, {
+            id: 11,
+            year: "Age 16",
+            title: "The Confession",
+            sceneClass: "scene-darkroom",
+            narrative: `You begged for months. And then the truth came out: <span class="highlight">she loved someone else</span>. Not you. Never you. After six years of chasing... you lost. You were heartbroken. Miserable. You felt like dying.`,
+            choices: [{
+                id: 'g11',
+                label: 'Genuine',
+                icon: '💚',
+                text: '"I understand. I want you to be happy."',
+                type: 'genuine',
+                outcome: 'You walk away with dignity. You cry for weeks.',
+                story: 'You accepted it. You walked away with dignity. You cried for weeks.'
+            }, {
+                id: 'c11',
+                label: 'Control',
+                icon: '🖤',
+                text: '"You\'ll regret this. You made a mistake."',
+                type: 'control',
+                outcome: 'She feels scared. You become obsessed.',
+                story: 'You threatened her. She felt scared. You became obsessed.'
+            }]
+        }, {
+            id: 12,
+            year: "Age 17",
+            title: "The Escape",
+            sceneClass: "scene-itclass",
+            narrative: `Three years passed. Senior high. New school. New friends. IT became your passion. You started coding, building, creating. For the first time in years, you were happy. <span class="highlight">The past was behind you. You were moving forward.</span>`,
+            choices: [{
+                id: 'g12',
+                label: 'Genuine',
+                icon: '💚',
+                text: '"Because I love creating things."',
+                type: 'genuine',
+                outcome: 'You found your passion. Your friend is inspired.',
+                story: 'You shared your passion. Your friend was inspired. You found your purpose.'
+            }, {
+                id: 'c12',
+                label: 'Control',
+                icon: '🖤',
+                text: '"Because I want to be better than everyone."',
+                type: 'control',
+                outcome: 'Competition. You push others away.',
+                story: 'You chose competition. You pushed others away. You were alone.'
+            }]
+        }, {
+            id: 13,
+            year: "Age 18",
+            title: "The Rise",
+            sceneClass: "scene-college",
+            narrative: `College. You competed—nationally, internationally. Cybersecurity became your battlefield. You were rising. <span class="highlight">Life knocked you down, but you got back up every time</span>. You refused to give up. This was your purpose.`,
+            choices: [{
+                id: 'g13',
+                label: 'Genuine',
+                icon: '💚',
+                text: '"We did this together. I couldn\'t have done it without you."',
+                type: 'genuine',
+                outcome: 'Your teammates love you. You share the glory.',
+                story: 'You shared the glory. Your teammates loved you. You built a team.'
+            }, {
+                id: 'c13',
+                label: 'Control',
+                icon: '🖤',
+                text: '"I carried this team."',
+                type: 'control',
+                outcome: 'Your teammates resent you. You don\'t care.',
+                story: 'You took the credit. Your teammates resented you. You didn\'t care.'
+            }]
+        }, {
+            id: 14,
+            year: "Age 19",
+            title: "The Decision",
+            sceneClass: "scene-mirror",
+            narrative: `19 years. A boy became a man. From 1st grade puppy love to international cybersecurity competitions. You've loved, lost, manipulated, regretted, risen, and fought. Now you stand at a crossroads. <span class="highlight">Who are you going to be?</span>`,
+            choices: [{
+                id: 'g14',
+                label: 'Genuine',
+                icon: '💚',
+                text: 'A man who learned. Who grew. Who let go.',
+                type: 'genuine',
+                outcome: 'Freedom. Peace. A new beginning.',
+                story: 'You chose to grow. You chose to let go. You are free.'
+            }, {
+                id: 'c14',
+                label: 'Control',
+                icon: '🖤',
+                text: 'A man who takes what he wants. Who never gives up.',
+                type: 'control',
+                outcome: 'The chase continues. You never stop.',
+                story: 'You chose the chase. You never stopped. You are still chasing.'
+            }]
+        }];
+
+        // ============================================================
+        //  GAME STATE
+        // ============================================================
+
+        let state = {
+            currentChapter: 0,
+            genuineScore: 0,
+            controlScore: 0,
+            choices: [], // [{chapter, choiceType, story}]
+            gameComplete: false
+        };
+
+        // ============================================================
+        //  DOM REFS
+        // ============================================================
+
+        const narrativeEl = document.getElementById('narrative');
+        const choicesEl = document.getElementById('choices');
+        const chapterNumEl = document.getElementById('chapter-num');
+        const chapterYearEl = document.getElementById('chapter-year');
+        const genuineScoreEl = document.getElementById('genuine-score');
+        const controlScoreEl = document.getElementById('control-score');
+        const sceneBg = document.getElementById('scene-bg');
+        const endingScreen = document.getElementById('ending-screen');
+        const restartBtn = document.getElementById('restart-btn');
+        const journalToggle = document.getElementById('journal-toggle');
+        const journalModal = document.getElementById('journal-modal');
+        const journalEntries = document.getElementById('journal-entries');
+        const journalClose = document.getElementById('journal-close');
+
+        // ============================================================
+        //  CORE FUNCTIONS
+        // ============================================================
+
+        function loadChapter(index) {
+            if (index >= chapters.length) {
+                showEnding();
+                return;
+            }
+
+            const chapter = chapters[index];
+            state.currentChapter = index;
+
+            // Update HUD
+            chapterNumEl.textContent = index + 1;
+            chapterYearEl.textContent = chapter.year;
+            updateScores();
+
+            // Update scene background
+            sceneBg.className = chapter.sceneClass;
+
+            // Set narrative with animation
+            narrativeEl.innerHTML = chapter.narrative;
+            narrativeEl.className = 'fade-in';
+
+            // Build choices
+            choicesEl.innerHTML = '';
+            chapter.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = `choice-btn ${choice.type}`;
+                btn.innerHTML = `
+                    <span class="icon">${choice.icon}</span>
+                    <span>
+                        <span class="label">${choice.label}</span>
+                        <span class="text">${choice.text}</span>
+                    </span>
+                `;
+                btn.addEventListener('click', () => makeChoice(choice));
+                choicesEl.appendChild(btn);
+            });
+
+            // Hide ending screen if visible
+            endingScreen.style.display = 'none';
+            document.getElementById('scene-area').style.display = 'block';
+
+            // Scroll to top on mobile
+            window.scrollTo(0, 0);
+        }
+
+        function makeChoice(choice) {
+            // Disable buttons
+            document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+            // Update score
+            if (choice.type === 'genuine') {
+                state.genuineScore += 1;
+            } else {
+                state.controlScore += 1;
+            }
+
+            // Record choice
+            state.choices.push({
+                chapter: state.currentChapter + 1,
+                type: choice.type,
+                story: choice.story,
+                year: chapters[state.currentChapter].year,
+                title: chapters[state.currentChapter].title
+            });
+
+            // Update scores
+            updateScores();
+
+            // Show outcome briefly
+            narrativeEl.innerHTML = `
+                <span class="highlight">${choice.icon} ${choice.outcome}</span>
+                <br><br>
+                <span style="font-size:15px;color:#b8927a;font-style:italic;">${choice.story}</span>
+            `;
+
+            // Move to next chapter after delay
+            setTimeout(() => {
+                loadChapter(state.currentChapter + 1);
+            }, 1800);
+        }
+
+        function updateScores() {
+            genuineScoreEl.textContent = state.genuineScore;
+            controlScoreEl.textContent = state.controlScore;
+        }
+
+        // ============================================================
+        //  ENDINGS
+        // ============================================================
+
+        function showEnding() {
+            const g = state.genuineScore;
+            const c = state.controlScore;
+
+            let ending = {
+                icon: '🕊️',
+                title: 'True Freedom',
+                subtitle: 'You let go of the past.',
+                desc: 'After everything—the love, the pain, the mistakes—you chose to grow. You chose to let go. You are free.'
+            };
+
+            if (g >= 8 && c <= 3) {
+                ending = {
+                    icon: '🕊️',
+                    title: 'True Freedom',
+                    subtitle: 'You let go of the past.',
+                    desc: 'After everything—the love, the pain, the mistakes—you chose to grow. You chose to let go. You are free.'
+                };
+            } else if (c >= 8 && g <= 3) {
+                ending = {
+                    icon: '🔥',
+                    title: 'The Forever Chase',
+                    subtitle: 'You won. But was it worth it?',
+                    desc: 'You got what you wanted. But the prize was hollow. You\'re still chasing, still obsessed. The chase never ends.'
+                };
+            } else if (g >= 6 && c >= 6) {
+                ending = {
+                    icon: '🌱',
+                    title: 'The Awakening',
+                    subtitle: 'Both light and dark.',
+                    desc: 'You accepted both your light and dark sides. You\'re not perfect—but you\'re trying. You\'ll keep moving forward, better and wiser.'
+                };
+            } else if (g <= 3 && c <= 3) {
+                ending = {
+                    icon: '💀',
+                    title: 'The Prisoner',
+                    subtitle: 'Stuck in the past.',
+                    desc: 'You didn\'t choose at all. You let life happen to you. You\'re stuck in the past, reliving the same pain over and over.'
+                };
+            } else if (c >= 7 && g <= 4) {
+                ending = {
+                    icon: '💔',
+                    title: 'The Regret',
+                    subtitle: 'You destroyed everything.',
+                    desc: 'Your manipulation cost you everything. You lost her. You lost yourself. You live with the guilt forever.'
+                };
+            } else if (g >= 7 && c <= 4) {
+                ending = {
+                    icon: '🌟',
+                    title: 'The Legend',
+                    subtitle: 'Your story inspires others.',
+                    desc: 'You became a beacon of hope. Your story—the pain, the growth—inspires everyone who hears it. You are a legend.'
+                };
+            }
+
+            // Show ending
+            document.getElementById('scene-area').style.display = 'none';
+            endingScreen.style.display = 'block';
+            document.getElementById('ending-icon').textContent = ending.icon;
+            document.getElementById('ending-title').textContent = ending.title;
+            document.getElementById('ending-subtitle').textContent = ending.subtitle;
+            document.getElementById('ending-desc').textContent = ending.desc;
+
+            state.gameComplete = true;
+            saveGame();
+        }
+
+        // ============================================================
+        //  SAVE / LOAD
+        // ============================================================
+
+        function saveGame() {
+            const data = {
+                currentChapter: state.currentChapter,
+                genuineScore: state.genuineScore,
+                controlScore: state.controlScore,
+                choices: state.choices,
+                gameComplete: state.gameComplete
+            };
+            localStorage.setItem('heartbeats_save', JSON.stringify(data));
+        }
+
+        function loadGame() {
+            const raw = localStorage.getItem('heartbeats_save');
+            if (!raw) return false;
+            try {
+                const data = JSON.parse(raw);
+                state.currentChapter = data.currentChapter || 0;
+                state.genuineScore = data.genuineScore || 0;
+                state.controlScore = data.controlScore || 0;
+                state.choices = data.choices || [];
+                state.gameComplete = data.gameComplete || false;
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function resetGame() {
+            localStorage.removeItem('heartbeats_save');
+            state = {
+                currentChapter: 0,
+                genuineScore: 0,
+                controlScore: 0,
+                choices: [],
+                gameComplete: false
+            };
+            loadChapter(0);
+            endingScreen.style.display = 'none';
+            document.getElementById('scene-area').style.display = 'block';
+            updateScores();
+            updateJournal();
+        }
+
+        // ============================================================
+        //  JOURNAL
+        // ============================================================
+
+        function updateJournal() {
+            if (state.choices.length === 0) {
+                journalEntries.innerHTML = `
+                    <div style="text-align:center;color:#b8927a;padding:30px 0;">
+                        No memories yet. Start your journey to fill this journal.
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            state.choices.forEach(entry => {
+                const icon = entry.type === 'genuine' ? '💚' : '🖤';
+                html += `
+                    <div class="journal-entry">
+                        <div class="chapter-label">Chapter ${entry.chapter} · ${entry.year} — ${entry.title}</div>
+                        <div>${icon} <span class="choice-made">${entry.type.toUpperCase()}</span>: ${entry.story}</div>
+                    </div>
+                `;
+            });
+            journalEntries.innerHTML = html;
+        }
+
+        // ============================================================
+        //  EVENT LISTENERS
+        // ============================================================
+
+        restartBtn.addEventListener('click', resetGame);
+
+        journalToggle.addEventListener('click', () => {
+            updateJournal();
+            journalModal.classList.add('active');
+        });
+
+        journalClose.addEventListener('click', () => {
+            journalModal.classList.remove('active');
+        });
+
+        journalModal.addEventListener('click', (e) => {
+            if (e.target === journalModal) {
+                journalModal.classList.remove('active');
+            }
+        });
+
+        // Keyboard shortcut: Escape to close journal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                journalModal.classList.remove('active');
+            }
+        });
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+
+        function init() {
+            const hasSave = loadGame();
+
+            if (hasSave && state.gameComplete) {
+                // Show ending directly
+                document.getElementById('scene-area').style.display = 'none';
+                endingScreen.style.display = 'block';
+                // We need to compute ending again
+                // Just show a generic ending state
+                document.getElementById('ending-icon').textContent = '📖';
+                document.getElementById('ending-title').textContent = 'Your Story';
+                document.getElementById('ending-subtitle').textContent = 'Continue your journey.';
+                document.getElementById('ending-desc').textContent = 'You\'ve already completed this journey. Click "Start Again" to relive it.';
+                updateScores();
+                return;
+            }
+
+            if (hasSave && !state.gameComplete) {
+                // Continue from saved chapter
+                loadChapter(state.currentChapter);
+            } else {
+                // Start fresh
+                loadChapter(0);
+            }
+
+            updateScores();
+            updateJournal();
+        }
+
+        init();
+    </script>
+
+</body>
+</html>
