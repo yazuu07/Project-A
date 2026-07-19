@@ -303,7 +303,7 @@
             title: "First Glance",
             sceneClass: "scene-classroom",
             image: "assets/images/chapter1.jpg",
-            narrative: `It was 2007. You were six years old. You walked into your first-grade classroom, clutching your backpack. And then you saw her. She was sitting by the window, drawing a rainbow. <span class="highlight">This was the beginning of everything.</span>`,
+            narrative: `It was 2012. You were five years old. You walked into your first-grade classroom, clutching your backpack. And then you saw her. She was sitting by the window, drawing a rainbow. <span class="highlight">This was the beginning of everything.</span>`,
             objects: [
                 { id: 'girl', icon: '👧', label: 'The Girl', hint: 'Click to approach her', clickable: true },
                 { id: 'rainbow', icon: '🌈', label: 'Her Drawing', hint: 'Click to see it', clickable: true },
