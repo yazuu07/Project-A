@@ -81,6 +81,8 @@ body {
 #hud-actions {
     display: flex;
     gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
 }
 .hud-btn {
     background: none;
@@ -97,6 +99,48 @@ body {
 .hud-btn:hover {
     border-color: rgba(180, 120, 80, 0.4);
     color: #d4af37;
+}
+
+/* ========== VOLUME SLIDER ========== */
+#volume-slider {
+    width: 60px;
+    background: transparent;
+    accent-color: #d4af37;
+    cursor: pointer;
+    height: 4px;
+}
+
+#volume-slider::-webkit-slider-runnable-track {
+    height: 3px;
+    background: rgba(180, 120, 80, 0.2);
+    border-radius: 3px;
+}
+
+#volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #d4af37;
+    cursor: pointer;
+    margin-top: -4.5px;
+}
+
+#volume-slider::-moz-range-track {
+    height: 3px;
+    background: rgba(180, 120, 80, 0.2);
+    border-radius: 3px;
+    border: none;
+}
+
+#volume-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #d4af37;
+    cursor: pointer;
+    border: none;
 }
 
 /* ========== PROGRESS ========== */
@@ -191,6 +235,82 @@ body {
     color: #b8927a;
     margin-bottom: 10px;
     font-style: italic;
+}
+
+/* ========== SCENE IMAGE ========== */
+#scene-image-container {
+    width: 100%;
+    max-height: 200px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 8px 0 12px 0;
+    position: relative;
+    background: rgba(10, 5, 8, 0.4);
+    border: 1px solid rgba(180, 120, 80, 0.08);
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#scene-image {
+    width: 100%;
+    height: auto;
+    max-height: 200px;
+    object-fit: cover;
+    display: none;
+    border-radius: 12px;
+}
+
+#scene-image.show {
+    display: block;
+}
+
+.image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #6a5a4a;
+    font-size: 14px;
+    gap: 4px;
+}
+
+.image-placeholder .placeholder-icon {
+    font-size: 40px;
+    opacity: 0.5;
+}
+
+.image-placeholder .placeholder-text {
+    color: #b8927a;
+    font-size: 13px;
+}
+
+.image-placeholder .placeholder-hint {
+    color: #5a4a3a;
+    font-size: 11px;
+    font-style: italic;
+}
+
+#scene-image-container.has-image .image-placeholder {
+    display: none;
+}
+
+#scene-image-container.has-image #scene-image {
+    display: block;
+}
+
+#scene-image-container::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40%;
+    background: linear-gradient(to top, rgba(10, 5, 8, 0.6), transparent);
+    pointer-events: none;
+    border-radius: 0 0 12px 12px;
 }
 
 /* ========== NARRATIVE ========== */
@@ -639,6 +759,16 @@ body {
         padding: 14px;
         min-height: 300px;
     }
+    #scene-image-container {
+        max-height: 150px;
+        min-height: 80px;
+    }
+    #scene-image {
+        max-height: 150px;
+    }
+    .image-placeholder .placeholder-icon {
+        font-size: 30px;
+    }
     #task-complete .msg {
         font-size: 20px;
     }
@@ -654,6 +784,9 @@ body {
     }
     #chapter-info {
         font-size: 10px;
+    }
+    #volume-slider {
+        width: 40px;
     }
 }
 
